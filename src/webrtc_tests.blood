@@ -329,3 +329,15 @@ test "ephemeral X.509 cert derives unique serial from pubkey and ends in 2045" {
         assert found_2045
     }
 }
+
+test "parse_twcc_feedback returns only decoded packet count on truncated feedback" {
+    // Header claims 20 packets, but payload carries only one 2-byte run-length chunk (2 received).
+    let fb = std.bytes.Bytes.with_capacity(22)
+    fb.push_byte(0x8f); fb.push_byte(205); push_u16_be(mut fb, 4)
+    push_u32_be(mut fb, 0x11223344); push_u32_be(mut fb, 0x55667788)
+    push_u16_be(mut fb, 1); push_u16_be(mut fb, 20)
+    push_u32_be(mut fb, 0)
+    push_u16_be(mut fb, (1u16 << 13) | 2u16)
+    let (tot, lost) = parse_twcc_feedback(fb.view_of())
+    assert tot == 2 && lost == 0
+}

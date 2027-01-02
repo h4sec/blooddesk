@@ -2376,7 +2376,7 @@ pub fn parse_twcc_feedback(rtcp: [u8]) -> (u32, u32) {
             }
         }
     }
-    (pkt_cnt, lost)
+    (pkt_cnt - rem, lost)
 }
 
 priv fn retransmit_seq(mut s: WebRtcSession, seq: u16, now_ns: u64) needs { blooddesk.platform.DeskPlatform } {
